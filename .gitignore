@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+db.sqlite3
+*.sqlite3
+
+# Django
+django_backend/.env
+staticfiles/
+
+# Node
+node_modules/
+node_backend/.env
+*.log
+npm-debug.log*
+
+# React / Vite
+react_frontend/.env
+react_frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
