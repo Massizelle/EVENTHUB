@@ -1,22 +1,31 @@
 const jwt = require('jsonwebtoken');
 
+/**
+ * Verifies the Bearer token in Authorization header.
+ * Attaches decoded payload to req.user.
+ */
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const token = authHeader && authHeader.split(' ')[1]; // "Bearer <token>"
 
   if (!token) {
-    return res.status(401).json({ error: 'Access token required.' });
+    return res.status(401).json({ error: 'Authentication required.' });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET || 'secret', (err, user) => {
-    if (err) return res.status(403).json({ error: 'Invalid or expired token.' });
-    req.user = user;
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET || 'secret');
     next();
-  });
+  } catch {
+    return res.status(403).json({ error: 'Invalid or expired token.' });
+  }
 };
 
+/**
+ * Allows only users with role "editor".
+ * Must be used AFTER authenticateToken.
+ */
 const requireEditor = (req, res, next) => {
-  if (req.user.role !== 'editor' && !req.user.is_staff) {
+  if (req.user?.role !== 'editor') {
     return res.status(403).json({ error: 'Editor role required.' });
   }
   next();

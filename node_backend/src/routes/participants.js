@@ -1,7 +1,8 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
-const Participant = require('../models/Participant');
+const { Participant, Event, Registration } = require('../models/associations');
 const { requireEditor } = require('../middleware/auth');
+
 const router = express.Router();
 
 const validate = (req, res, next) => {
@@ -14,6 +15,8 @@ const participantValidation = [
   body('first_name').notEmpty().withMessage('First name is required'),
   body('last_name').notEmpty().withMessage('Last name is required'),
   body('email').isEmail().withMessage('Valid email is required'),
+  body('phone').optional().isString(),
+  body('bio').optional().isString(),
 ];
 
 // GET /api/participants
@@ -24,10 +27,19 @@ router.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// GET /api/participants/:id
+// GET /api/participants/:id  — includes events the participant is registered for
 router.get('/:id', async (req, res, next) => {
   try {
-    const participant = await Participant.findByPk(req.params.id);
+    const participant = await Participant.findByPk(req.params.id, {
+      include: [
+        {
+          model:      Event,
+          as:         'events',
+          attributes: ['id', 'title', 'start_date', 'end_date', 'status', 'location'],
+          through: { attributes: ['id', 'status', 'registered_at', 'notes'] },
+        },
+      ],
+    });
     if (!participant) return res.status(404).json({ error: 'Participant not found.' });
     res.json(participant);
   } catch (err) { next(err); }
